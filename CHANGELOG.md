@@ -14,6 +14,7 @@ made from the section for its version, so write entries as plain text for tester
   and the desktop or the trackpad has the room it took. Drag it out to have it elsewhere.
   With the iOS keyboard up, the desktop and the row of keys reach the edge.
 - With its controls hidden, the toolbar is only the button that brings them back, without a keyboard button.
+- The map of workspaces shows those on the Omarchy bar: 1 to 5, and any other in use.
 - What is on in the toolbar and on the keyboard is now marked in the app icon's colors: blue for a Mac,
   green for an Omarchy desktop. Once MiniBook can see the computer's windows or apps over SSH, it uses
   the computer's own color instead: the accent of the Omarchy theme, or the Mac's accent color. The mark
