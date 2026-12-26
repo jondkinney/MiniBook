@@ -184,7 +184,7 @@ struct KeyboardAccessoryBar: View {
 }
 
 /// Hosts the bar as a UIKit input accessory view.
-final class KeyboardAccessoryView: UIView {
+final class KeyboardAccessoryView: UIView, UIGestureRecognizerDelegate {
     private let host: UIHostingController<KeyboardAccessoryBar>
 
     init(session: SessionModel) {
@@ -195,6 +195,12 @@ final class KeyboardAccessoryView: UIView {
         host.view.backgroundColor = .clear
         host.safeAreaRegions = []
         addSubview(host.view)
+        for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
+            let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped))
+            swipe.direction = direction
+            swipe.delegate = self
+            addGestureRecognizer(swipe)
+        }
     }
 
     override func didMoveToWindow() {
@@ -227,6 +233,24 @@ final class KeyboardAccessoryView: UIView {
             insets.left = max(0, insets.left - column)
         }
         return insets
+    }
+
+    @objc private func swiped() {
+        let session = host.rootView.session
+        session.setTrackpadInKeyboard(!session.uiState.isTrackpadInKeyboard)
+    }
+
+    /// A swipe along the row swaps the keyboard and the trackpad, except where it scrolls the keys, and on the
+    /// button that opens under a sliding finger.
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        let x = touch.location(in: host.view).x
+        let fromEnd = effectiveUserInterfaceLayoutDirection == .leftToRight ? host.view.bounds.width - x : x
+        return !(50...94).contains(fromEnd) && !scrolls(at: touch, in: host.view)
+    }
+
+    private func scrolls(at touch: UITouch, in view: UIView) -> Bool {
+        if let scroll = view as? UIScrollView, scroll.bounds.contains(touch.location(in: scroll)), scroll.contentSize.width > scroll.bounds.width + 1 { return true }
+        return view.subviews.contains { scrolls(at: touch, in: $0) }
     }
 
     @available(*, unavailable)

@@ -413,6 +413,10 @@ public final class SessionUIState {
     /// trackpad is there. The row above the system keyboard is as wide.
     public internal(set) var openColumn = 0.0
 
+    /// A trackpad stands in the system keyboard's place, under its row of keys.
+    var wantsTrackpadInKeyboard = false
+    public var isTrackpadInKeyboard: Bool { wantsTrackpadInKeyboard && isKeyboardRequested }
+
     var keyboardAccessoryVisible = false
 
     /// The accessory can take over without covering the bottom, including with a floating keyboard.

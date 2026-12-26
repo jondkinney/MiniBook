@@ -296,17 +296,19 @@ private extension View {
 
 /// The look of a trackpad on the deck, whatever its size. Touches are the deck's ``InputCapture``'s,
 /// which lies over all of it; what it declines goes to the keys, never to this.
-private struct TrackpadSurface: View {
+struct TrackpadSurface: View {
     /// It has room for the hint, which goes for good once a finger has used a trackpad.
     var hasHint = false
     /// It reaches the screen's own rounded corner, and follows it.
     var isInCorner = false
+    /// Its lower corners are near the screen's.
+    var bottomRadius: CGFloat?
     @AppStorage(TrackpadHint.usedKey) private var isUsed = false
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         let radius = KeyTone.surfaceRadius
-        let shape = UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: radius, bottomTrailingRadius: radius,
+        let shape = UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: bottomRadius ?? radius, bottomTrailingRadius: bottomRadius ?? radius,
                                            topTrailingRadius: isInCorner ? 46 : radius)
         shape
             .fill(.primary.opacity(0.035))
