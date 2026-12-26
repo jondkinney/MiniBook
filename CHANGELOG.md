@@ -16,6 +16,8 @@ made from the section for its version, so write entries as plain text for tester
 - With its controls hidden, the toolbar is only the button that brings them back, without a keyboard button.
 - The map of workspaces shows those on the Omarchy bar: 1 to 5, and any other in use.
 - On a narrow map of workspaces, the button for hidden windows no longer covers the number.
+- The lists of windows on the map, also the one of a workspace you hold, are wider and have the apps'
+  icons, and so do the windows themselves. Hold a workspace, slide to a window, and let go to go to it.
 - What is on in the toolbar and on the keyboard is now marked in the app icon's colors: blue for a Mac,
   green for an Omarchy desktop. Once MiniBook can see the computer's windows or apps over SSH, it uses
   the computer's own color instead: the accent of the Omarchy theme, or the Mac's accent color. The mark
