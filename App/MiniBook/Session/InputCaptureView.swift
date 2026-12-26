@@ -111,6 +111,10 @@ final class InputCaptureView: UIView, UIKeyInput, UIPointerInteractionDelegate {
     /// The characters of the last hardware key that went down, and when, to recognise the same text
     /// arriving a second time through the text-input path.
     private var lastHardwareText: (text: String, time: TimeInterval)?
+    /// What the software keyboard is told is before the cursor; see `TypedTextInput.swift`.
+    var typedText = TypedText()
+    weak var inputDelegate: (any UITextInputDelegate)?
+    private(set) lazy var tokenizer: any UITextInputTokenizer = UITextInputStringTokenizer(textInput: self)
     /// Files dragged in from other apps, on the remote display.
     private var fileDrops: FileDropHandler?
 
@@ -119,6 +123,7 @@ final class InputCaptureView: UIView, UIKeyInput, UIPointerInteractionDelegate {
         super.init(frame: .zero)
         isMultipleTouchEnabled = true
         backgroundColor = .clear
+        addInteraction(UIScribbleInteraction(delegate: self))
         // VoiceOver users operate the remote machine by touching through, as with any canvas.
         accessibilityTraits = .allowsDirectInteraction
         // The whole screen is the picture: feeling for the controls must not click on the Mac. The
@@ -548,11 +553,16 @@ final class InputCaptureView: UIView, UIKeyInput, UIPointerInteractionDelegate {
             lastHardwareText = nil
             return
         }
-        session?.insertText(text)
+        send(typedText.insert(text))
     }
 
     func deleteBackward() {
-        session?.deleteBackward()
+        send(typedText.delete())
+    }
+
+    func send(_ edit: TypedText.Edit) {
+        for _ in 0..<edit.deletions { session?.deleteBackward() }
+        if !edit.text.isEmpty { session?.insertText(edit.text) }
     }
 
     // What is typed goes to another computer verbatim: nothing may be corrected, capitalised,
