@@ -2709,6 +2709,16 @@ public final class SessionModel: Identifiable {
         preferences.save(to: savedDefaults)
     }
 
+    /// The edge of the trackpad beside the desktop was dragged. `nil` is the usual width again. Saved once
+    /// the finger lifts.
+    public func setSidePanelWidth(_ width: Double?, isFinal: Bool = true) {
+        if uiState.sidePanelWidth != width { uiState.sidePanelWidth = width }
+        guard isFinal, let savedDefaults else { return }
+        var preferences = SessionPreferences(defaults: savedDefaults)
+        preferences.sidePanelWidth = width
+        preferences.save(to: savedDefaults)
+    }
+
     /// Settings can change while a session is open behind the library.
     public func reloadPointerSettings() {
         guard let savedDefaults else { return }
