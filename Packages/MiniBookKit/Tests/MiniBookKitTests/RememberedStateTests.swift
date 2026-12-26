@@ -366,16 +366,26 @@ import Testing
         #expect(next.uiState.areControlsCollapsed)
     }
 
-    @Test func theTrackpadsWidthIsRemembered() throws {
+    @Test func theTrackpadsWidthAndTheToolbarsColumnAreRemembered() throws {
         let fixture = try Fixture()
         let model = fixture.makeModel()
-        #expect(model.uiState.sidePanelWidth == nil)
+        #expect(model.uiState.sidePanelWidth == nil && model.uiState.isToolbarBesideTrackpad)
         model.setSidePanelWidth(400, isFinal: false)
         #expect(model.uiState.sidePanelWidth == 400 && fixture.makeModel().uiState.sidePanelWidth == nil)
         model.setSidePanelWidth(420)
         #expect(fixture.makeModel().uiState.sidePanelWidth == 420)
         model.setSidePanelWidth(nil)
         #expect(fixture.makeModel().uiState.sidePanelWidth == nil)
+
+        // Out of the column, back in, and moved while there is none.
+        let left = ControlStripPosition(edge: .left)
+        model.moveControls(to: left, columnEdge: .right)
+        #expect(!fixture.makeModel().uiState.isToolbarBesideTrackpad)
+        model.moveControls(to: ControlStripPosition(edge: .right), columnEdge: .right)
+        #expect(fixture.makeModel().uiState.isToolbarBesideTrackpad)
+        #expect(fixture.makeModel().uiState.controlStripPosition == left, "its place without the column is kept")
+        model.moveControls(to: ControlStripPosition(edge: .top))
+        #expect(fixture.makeModel().uiState.isToolbarBesideTrackpad)
     }
 
     @Test func pointerMomentumIsHeldInRangeAndReachesAnOpenSession() throws {
